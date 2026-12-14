@@ -6,7 +6,13 @@ A personal collection of reusable [Agent Skills](https://agentskills.io) followi
 
 | Skill | Description | Path |
 | :--- | :--- | :--- |
-| _Coming soon_ | _No skills added yet._ | `skills/` |
+| `git-worktree` | Selects a worktree before a task changes files and reuses it for follow-up work. | [skills/git-worktree/SKILL.md](./skills/git-worktree/SKILL.md) |
+
+### Using git-worktree
+
+For an independent task, the skill creates a worktree at the intended commit or reuses one already on the task branch. If the task depends on uncommitted changes, it uses the checkout that holds those files. When you ask to remove a worktree, it checks for local changes and preserves the branch for future use.
+
+For example, ask “Continue the `fix/canvas-zoom` task in its existing worktree, using my uncommitted changes.”
 
 ## Installation
 
@@ -19,8 +25,8 @@ npx skills add sammybyte/skills --list
 # Install all skills
 npx skills add sammybyte/skills
 
-# Install a specific skill
-npx skills add sammybyte/skills --skill <skill-name>
+# Install only git-worktree
+npx skills add sammybyte/skills --skill git-worktree
 
 # Install globally (user-level)
 npx skills add sammybyte/skills --skill <skill-name> -g
