@@ -7,12 +7,17 @@ A personal collection of reusable [Agent Skills](https://agentskills.io) followi
 | Skill | Description | Path |
 | :--- | :--- | :--- |
 | `git-worktree` | Keeps small edits local, reuses task worktrees, and isolates substantial or conflicting work. | [skills/git-worktree/SKILL.md](./skills/git-worktree/SKILL.md) |
+| `herdr-delegate` | Delegates a task through Herdr to Pi, Codex, or Claude Code and checks or follows up on an existing assignment. | [skills/herdr-delegate/SKILL.md](./skills/herdr-delegate/SKILL.md) |
 
 ### Using git-worktree
 
 Small, low-risk edits stay in the current checkout when the branch fits and the edit won't interfere with other work. Follow-ups reuse the task's checkout, including any uncommitted changes they depend on. Substantial independent tasks, experiments, and parallel writers get dedicated worktrees.
 
 For example, correcting a tooltip can stay local. Refactoring canvas zoom gets a dedicated worktree, and adding tests for that refactor reuses it. When you request removal, the skill checks for local changes and preserves the branch.
+
+### Using herdr-delegate
+
+Run `/herdr-delegate` in Antigravity CLI inside the intended Herdr pane. By default, the skill opens a Pi worker pane with GPT-6.3 Astra at the `high` reasoning level and returns a receipt. Use `--dry-run` to preview the brief or `--wait` to collect the worker's report. See the [herdr-delegate guide](./skills/herdr-delegate/README.md) for prerequisites, follow-ups, and troubleshooting.
 
 ## Installation
 
@@ -27,6 +32,9 @@ npx skills add sammybyte/skills
 
 # Install only git-worktree
 npx skills add sammybyte/skills --skill git-worktree
+
+# Install herdr-delegate for Antigravity CLI in the current project
+npx skills add sammybyte/skills --skill herdr-delegate -a antigravity-cli --project
 
 # Install globally (user-level)
 npx skills add sammybyte/skills --skill <skill-name> -g
@@ -50,6 +58,7 @@ For GitHub installs, push changes to the tracked branch before updating. Review 
 ├── skills/
 │   └── <skill-name>/
 │       ├── SKILL.md        # Required: YAML frontmatter + core instructions
+│       ├── README.md       # Optional: user-facing installation and usage guide
 │       ├── scripts/        # Optional: executable helper scripts
 │       ├── references/     # Optional: detailed reference docs (loaded on demand)
 │       └── assets/         # Optional: templates, schemas, or static files
