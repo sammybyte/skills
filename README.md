@@ -6,13 +6,13 @@ A personal collection of reusable [Agent Skills](https://agentskills.io) followi
 
 | Skill | Description | Path |
 | :--- | :--- | :--- |
-| `git-worktree` | Selects a worktree before a task changes files and reuses it for follow-up work. | [skills/git-worktree/SKILL.md](./skills/git-worktree/SKILL.md) |
+| `git-worktree` | Keeps small edits local, reuses task worktrees, and isolates substantial or conflicting work. | [skills/git-worktree/SKILL.md](./skills/git-worktree/SKILL.md) |
 
 ### Using git-worktree
 
-For an independent task, the skill creates a worktree at the intended commit or reuses one already on the task branch. If the task depends on uncommitted changes, it uses the checkout that holds those files. When you ask to remove a worktree, it checks for local changes and preserves the branch for future use.
+Small, low-risk edits stay in the current checkout when the branch fits and the edit won't interfere with other work. Follow-ups reuse the task's checkout, including any uncommitted changes they depend on. Substantial independent tasks, experiments, and parallel writers get dedicated worktrees.
 
-For example, ask “Continue the `fix/canvas-zoom` task in its existing worktree, using my uncommitted changes.”
+For example, correcting a tooltip can stay local. Refactoring canvas zoom gets a dedicated worktree, and adding tests for that refactor reuses it. When you request removal, the skill checks for local changes and preserves the branch.
 
 ## Installation
 
@@ -31,10 +31,17 @@ npx skills add sammybyte/skills --skill git-worktree
 # Install globally (user-level)
 npx skills add sammybyte/skills --skill <skill-name> -g
 
-# Check for and apply updates
+# Check for updates from the consuming project's root
 npx skills check
-npx skills update
+
+# Update only git-worktree in this project
+npx skills update git-worktree --project
+
+# Update all skills in this project
+npx skills update --project
 ```
+
+For GitHub installs, push changes to the tracked branch before updating. Review the project's `skills-lock.json` and installed files after the update. See the [Skills CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-update) for other scopes.
 
 ## Repository Structure
 

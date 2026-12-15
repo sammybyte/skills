@@ -1,20 +1,22 @@
 ---
 name: git-worktree
 description: >-
-  Selects or reuses an isolated Git worktree before an independent task changes
-  repository files. It also handles requests to locate, create, verify, or
-  remove linked worktrees.
+  Manages Git worktrees for substantial independent tasks, experiments,
+  parallel development, and edits that could interfere with ongoing work.
+  It reuses the task's checkout for follow-ups and keeps small, low-risk
+  edits in a suitable current checkout. It also handles explicit requests
+  to locate, create, verify, or remove linked worktrees.
 ---
 
 # Git Worktree
 
-Before an independent task changes files in a Git repository, select its
-dedicated branch and worktree. Read-only inspection can stay in the current
-checkout. Follow applicable repository instructions, including `AGENTS.md`.
+## Decide whether isolation is needed
 
-## Select or reuse a worktree
+Honor the user's workspace choice and follow applicable repository instructions,
+including `AGENTS.md`. Stay in the current checkout for read-only inspection
+unless the user requests a separate one.
 
-Inspect the current checkout and the registered paths and branches.
+Before editing, check the branch, local changes, and registered worktrees.
 
 ```bash
 git rev-parse --show-toplevel
@@ -22,19 +24,35 @@ git status --short --branch
 git worktree list --porcelain
 ```
 
-- If the task depends on staged, unstaged, or untracked files, continue in the
-  worktree that holds them, even if a task branch has yet to be created.
-  A new worktree starts at a commit with its own index and working files.
-  If a separate checkout is required, identify the task's changes first,
-  transfer only those changes, and verify them in the destination.
-- Reuse the task's registered worktree for other follow-ups.
-- If the local task branch exists without a worktree, attach it at a free path.
-  For a new task, create a branch at the intended base commit.
-- If a separate checkout of a specific commit is needed, create a detached
-  worktree at that SHA.
-
 Keep one active writer per worktree. Resolve unexpected paths, branch
 mismatches, locks, or conflicting ownership before using a checkout.
+
+Apply the first matching rule unless the user specified a workspace.
+
+1. **Required local changes.** Work where the task's staged, unstaged, or
+   untracked files live. A new worktree starts at a commit. If isolation is
+   required, transfer only the task's changes and verify them at the destination.
+2. **Follow-up.** Reuse the task's checkout for review fixes, debugging, or
+   related tests. If only its local branch remains, attach that branch.
+3. **Isolation needed.** Use a dedicated worktree for experiments, parallel
+   writers, or changes that would mix with unrelated work or land on an
+   unsuitable branch.
+4. **Small edit.** Stay in the current checkout when the change is clear,
+   low risk, easy to verify and undo, and needs no separate review or merge.
+   Examples include correcting a typo or adjusting a label's spacing.
+5. **Other independent tasks.** Use a dedicated worktree for the remaining
+   cases, such as substantial features, complex fixes, or cross-module refactors.
+
+Judge risk by impact. A typo repeated across files can stay local, while a
+one-line data migration may need isolation. When unsure, stay local for
+low-risk edits and isolate work that could interfere with another task.
+
+## Select an isolated worktree
+
+Reuse a registered worktree on the intended task branch when available.
+If the local branch exists without a worktree, attach it at a free path.
+For a new task, create a branch at the intended base commit. For a separate
+checkout of a specific commit, create a detached worktree at that SHA.
 
 ## Name the task workspace
 
