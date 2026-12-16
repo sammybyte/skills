@@ -6,14 +6,14 @@ A personal collection of reusable [Agent Skills](https://agentskills.io) followi
 
 | Skill | Description | Path |
 | :--- | :--- | :--- |
-| `git-worktree` | Keeps small edits local, reuses task worktrees, and isolates substantial or conflicting work. | [skills/git-worktree/SKILL.md](./skills/git-worktree/SKILL.md) |
+| `git-worktree` | Manages Git worktrees only when the user or an agent explicitly mentions `worktree` in the current task. | [skills/git-worktree/SKILL.md](./skills/git-worktree/SKILL.md) |
 | `herdr-delegate` | Delegates a task through Herdr to Pi, Codex, or Claude Code and checks or follows up on an existing assignment. | [skills/herdr-delegate/SKILL.md](./skills/herdr-delegate/SKILL.md) |
 
 ### Using git-worktree
 
-Small, low-risk edits stay in the current checkout when the branch fits and the edit won't interfere with other work. Follow-ups reuse the task's checkout, including any uncommitted changes they depend on. Substantial independent tasks, experiments, and parallel writers get dedicated worktrees.
+The skill activates only when you or an agent explicitly mention `worktree` in the current task. A request like “Refactor canvas zoom” alone does not trigger it. “Refactor canvas zoom in a worktree” does. An explicit mention in an agent's plan or handoff also counts.
 
-For example, correcting a tooltip can stay local. Refactoring canvas zoom gets a dedicated worktree, and adding tests for that refactor reuses it. When you request removal, the skill checks for local changes and preserves the branch.
+Once active, the skill can keep small, low-risk edits local, reuse an existing checkout for follow-ups, or create a dedicated worktree for independent work. When you request removal, it checks for local changes and preserves the branch.
 
 ### Using herdr-delegate
 

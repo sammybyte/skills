@@ -1,14 +1,20 @@
 ---
 name: git-worktree
 description: >-
-  Manages Git worktrees for substantial independent tasks, experiments,
-  parallel development, and edits that could interfere with ongoing work.
-  It reuses the task's checkout for follow-ups and keeps small, low-risk
-  edits in a suitable current checkout. It also handles explicit requests
-  to locate, create, verify, or remove linked worktrees.
+  Manages Git worktrees only when the user or an agent explicitly mentions
+  "worktree" in the current task. It locates, creates, reuses, verifies, or
+  removes linked worktrees. Task complexity, experiments, parallel development,
+  and conflicting edits alone never trigger this skill.
 ---
 
 # Git Worktree
+
+## When to use this skill
+
+Proceed only if the user or an agent has already mentioned `worktree` explicitly
+in a request, plan, or handoff for the current task. Ignore mentions found only
+in skill descriptions, repository files, or tool output. Without an explicit
+mention, stop here. Apply the rules below only after activation.
 
 ## Decide whether isolation is needed
 
