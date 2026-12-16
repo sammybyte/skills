@@ -2,7 +2,7 @@
 
 **English edition · Based on v1.0.1**
 
-Give one task to Pi, Codex, or Claude Code from an Antigravity CLI session running in Herdr. By default, the skill opens a new pane for Pi, requests GPT-6.3 Astra with high reasoning, sends a short brief, and returns a receipt. You can keep working in the original pane.
+Give one task to Pi, Codex, or Claude Code from an Antigravity CLI session running in Herdr. By default, the skill opens a new pane for Pi with its locally configured model and reasoning level, sends a short brief, and returns a receipt. You can keep working in the original pane.
 
 The delegating agent reads [SKILL.md](./SKILL.md). This guide covers setup, usage, and troubleshooting.
 
@@ -10,11 +10,7 @@ The delegating agent reads [SKILL.md](./SKILL.md). This guide covers setup, usag
 
 Use a trusted project on macOS or Linux. Install Herdr, Antigravity CLI (`agy`), and the worker CLI you plan to use. Only the selected worker needs to be installed and signed in. Git is needed for Git worktree checks.
 
-For the default Pi configuration, run `pi` and enter `/login`. Select your ChatGPT account and finish sign-in. To verify the default configuration, launch Pi with the following command, ask it to reply with `OK`, then exit.
-
-```bash
-pi --model openai-codex/gpt-6.3-astra --thinking high
-```
+Run `pi` in the intended project and use `/login` if your provider needs authentication. In `/model`, highlight a model and press `Ctrl+S` to save it as the default for new sessions. Use `/thinking` and `Ctrl+S` to save a startup reasoning level. Start a fresh `pi` session in the same directory to check both settings.
 
 ## 2. Install or upgrade
 
@@ -44,7 +40,7 @@ Enter these prompts in Antigravity CLI. The skill interprets the options in your
 
 Check the proposed directory, model, scope, and return criteria. No worker has been started.
 
-**Check the default worker and model**
+**Check the worker's local model**
 
 ```text
 /herdr-delegate --wait
@@ -52,7 +48,7 @@ Report your provider, model, reasoning level, worktree root, branch, and HEAD.
 Name one tracked source file. Do not edit files, build the project, or run tests.
 ```
 
-Expect a second Herdr pane and a report tied to the current round. Compare the reported directory and HEAD with your own checkout. The default runtime should report `openai-codex`, `gpt-6.3-astra`, and `high`.
+Expect a second Herdr pane and a report tied to the current round. Compare the reported directory and HEAD with your own checkout. Compare the reported provider, model, and reasoning level with Pi's local defaults.
 
 ## 4. Delegate a change
 
@@ -74,7 +70,7 @@ An illustrative receipt might look like this.
 | Pane | `w1:p2` |
 | Round | `pi-a83f21-r1` |
 | Directory | `~/projects/image-editor` |
-| Requested model | `openai-codex/gpt-6.3-astra:high` |
+| Model selection | Pi local default |
 | Task | Preserve annotation coordinates on Cancel |
 | Check progress | `/herdr-delegate --status pi-a83f21` |
 
@@ -107,10 +103,10 @@ A follow-up gets a new round ID. To request independent acceptance, explicitly a
 | Request | Behavior |
 |---|---|
 | `/herdr-delegate TASK` | Open a fresh Pi pane, send once, and return a receipt. |
-| `/herdr-delegate pi --model openai-codex/gpt-6.3-astra:high TASK` | Set Pi's provider, model, and reasoning level for a new worker. |
+| `/herdr-delegate pi --model PROVIDER/MODEL:high TASK` | Request high reasoning for this worker. Replace `PROVIDER/MODEL` with the provider and model ID from `pi --list-models`. |
 | `/herdr-delegate codex TASK` | Use Codex CLI with its local defaults. |
 | `/herdr-delegate claude TASK` | Use Claude Code with its local defaults. |
-| `--model MODEL` | Override the new worker's native model ID. Only Pi uses the `:level` shorthand. |
+| `--model MODEL` | Override the new worker's native model ID. Only Pi accepts a `:level` suffix. Omit it to use Pi's local reasoning setting. |
 | `--wait` | Collect the report. A 60-second wait interval is a status check, not a task deadline. |
 | `--status WORKER` | Read the current assignment without sending input. |
 | `--reuse WORKER` | Send a new round to the verified original worker after it becomes idle. |
@@ -140,7 +136,7 @@ Keep credentials and sensitive logs out of briefs. Prompts and code context may 
 
 ## 7. Release notes and references
 
-The repository version uses GPT-6.3 Astra with `high` reasoning by default. The original v1.0.1 release translated the skill into English and added this guide.
+The repository version uses Pi's local model and reasoning defaults. The original v1.0.1 release translated the skill into English and added this guide.
 
 - [Herdr agent automation](https://herdr.dev/tui/docs/agent-automation/)
 - [Herdr CLI reference](https://herdr.dev/tui/docs/cli-reference/)

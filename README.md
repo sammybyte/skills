@@ -17,7 +17,7 @@ For example, correcting a tooltip can stay local. Refactoring canvas zoom gets a
 
 ### Using herdr-delegate
 
-Run `/herdr-delegate` in Antigravity CLI inside the intended Herdr pane. By default, the skill opens a Pi worker pane with GPT-6.3 Astra at the `high` reasoning level and returns a receipt. Use `--dry-run` to preview the brief or `--wait` to collect the worker's report. See the [herdr-delegate guide](./skills/herdr-delegate/README.md) for prerequisites, follow-ups, and troubleshooting.
+Run `/herdr-delegate` in Antigravity CLI inside the intended Herdr pane. By default, the skill opens a Pi worker pane using Pi's locally configured model and reasoning level, then returns a receipt. Use `--dry-run` to preview the brief or `--wait` to collect the worker's report. See the [herdr-delegate guide](./skills/herdr-delegate/README.md) for prerequisites, follow-ups, and troubleshooting.
 
 ## Installation
 

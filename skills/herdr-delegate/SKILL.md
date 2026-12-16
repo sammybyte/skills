@@ -21,7 +21,7 @@ These forms describe user prompts. Translate them into Herdr operations. Never r
 
 - Accept equivalent natural language. Parse options only before the task. A standalone `--` ends option parsing. The task may start on the next line. If omitted, use the single unambiguous, authorized task in context. Otherwise ask only for the missing detail.
 - **Preview.** With `--dry-run`, show the intended worker, settings, directory, and proposed brief. Mark unresolved details as placeholders. Return without calling Herdr, starting workers, or writing files. Respect requests for planning only.
-- **New task.** Start a fresh pane. Default to Pi with `openai-codex/gpt-6.3-astra:high`. Pi accepts `provider/id:level`. A missing provider defaults to `openai-codex`. An omitted level defaults to `high` for this exact default model. For other models, keep Pi's local level unless specified.
+- **New task.** Start a fresh pane. Default to Pi with its local model and reasoning settings. Only pass model flags for an explicit override. Pi accepts `id` or `provider/id` with an optional `:level` suffix. Let Pi resolve an omitted provider or reasoning level.
 - **Other workers.** Use Codex or Claude Code only when requested. Keep their local defaults unless the user specifies a native model ID. Reserve the `:level` shorthand for Pi. Check the installed CLI's help for any additional reasoning options. Never silently switch provider, model, or worker.
 - **Follow-up.** With `--reuse`, continue a verified prior session with its existing model and directory. A worker name or pane ID must identify the intended live session. Resolve conflicting worker or model choices before dispatch.
 - **Query.** With `--status`, only inspect the existing assignment. Never launch a worker, send input, or modify files. Adding `--wait` waits for the existing round without resubmitting it.
@@ -46,8 +46,8 @@ herdr pane split --current --direction right --cwd "$root" --no-focus
 Read `.result.pane.pane_id` from the JSON response. Confirm it identifies a new pane distinct from yours. Run exactly one matching launch command.
 
 ```bash
-# Pi with the default model and reasoning level
-herdr agent start "$worker" --kind pi --pane "$pane" -- --model openai-codex/gpt-6.3-astra --thinking high
+# Pi with its local model and reasoning defaults
+herdr agent start "$worker" --kind pi --pane "$pane"
 
 # Codex with its local defaults
 herdr agent start "$worker" --kind codex --pane "$pane"
@@ -56,7 +56,7 @@ herdr agent start "$worker" --kind codex --pane "$pane"
 herdr agent start "$worker" --kind claude --pane "$pane"
 ```
 
-For Pi overrides, replace the model and level, omitting `--thinking` when using the local level. For a specific Codex model, append `-- -m "$model"`. For Claude Code, append `-- --model "$model"`. Pass model IDs as single arguments. Reject shell fragments and option injection. Preserve permission checks.
+For an explicit Pi model, append `-- --model "$model"` with the full value, including any `:level` suffix. Preserve slashes and colons inside model IDs. For a specific Codex model, append `-- -m "$model"`. For Claude Code, append `-- --model "$model"`. Pass model IDs as single arguments. Reject shell fragments and option injection. Preserve permission checks.
 
 If startup blocks before submission, keep the pane and report **not dispatched** with the reason. Let the user handle sign-in or approval in that pane. Resume from section 4 only after verifying that no brief was sent and the original worker is ready.
 
@@ -78,7 +78,7 @@ Finish with one standalone line containing READY_FOR_REVIEW <round-id> or BLOCKE
 Include findings, changed paths, actual test commands and results, gaps, or blockers.
 ```
 
-For Pi, include the expected provider, model, and any required level. Ask Pi to check `PI_PROVIDER`, `PI_MODEL`, and `PI_REASONING_LEVEL` using its own shell tool and report their actual values. If the required Pi settings differ or cannot be verified, report a blocker before writing. With any worker, distinguish requested settings from observed values.
+Ask Pi to check `PI_PROVIDER`, `PI_MODEL`, and `PI_REASONING_LEVEL` using its own shell tool and report their actual values. Include any explicit overrides in the brief. Have Pi verify only the requested fields and report a blocker before writing if any required value differs or cannot be verified. With any worker, distinguish requested settings from observed values.
 
 Pass the entire brief as one argument. Use an argument array or a quoted heredoc with a delimiter absent from the brief. Never use `eval` or interpolate untrusted task text into shell code. For new work, set `target` to the new worker name. Confirm readiness and choose exactly one submission command.
 
@@ -115,7 +115,7 @@ A timeout does not cancel the task. Queries stay read-only even if evidence is m
 
 ## 6. Report and review
 
-- **Receipt.** Return `DISPATCHED`, the worker, pane, round, directory, requested model, task summary, and a copyable `/herdr-delegate --status <actual-name>`. Do not imply execution has started.
+- **Receipt.** Return `DISPATCHED`, the worker, pane, round, directory, model selection (`local default` unless explicitly requested), task summary, and a copyable `/herdr-delegate --status <actual-name>`. Do not imply execution has started.
 - **Report.** Distinguish worker self-tests from independent checks. Summarize changes, results, and unverified items. `READY_FOR_REVIEW` means the worker has submitted evidence. For `BLOCKED`, explain the obstacle and any necessary action.
 - **Acceptance.** When requested, compare the actual changes, staged content, and new files against the original baseline and requirements. Independently run relevant checks. For read-only work, verify findings against the cited sources. Report `ACCEPTED` only with sufficient evidence.
 - **Repairs.** When authorized, reuse the verified worker with a new round ID. For an explicitly requested repair loop, stay within scope and surface repeated failures without new evidence.
