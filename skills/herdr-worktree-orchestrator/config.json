@@ -1,0 +1,65 @@
+{
+  "version": 2,
+  "defaults": {
+    "base_branch": null,
+    "worktree_dir_prefix": "../wt-",
+    "mode": "auto",
+    "max_rounds": 3,
+    "max_planner_escalations": 1,
+    "wait_timeout_ms": 180000,
+    "sync_env_files": [
+      ".env",
+      ".env.local"
+    ]
+  },
+  "roles": {
+    "orchestrator": {
+      "kind": "agy",
+      "args": [
+        "--model",
+        "gemini-4-neon-high",
+        "--effort",
+        "high"
+      ],
+      "env": {},
+      "note": "快速、高指令遵循模型（Gemini 4 Neon High）；仅负责统筹状态与消息路由"
+    },
+    "planner": {
+      "kind": "agy",
+      "args": [
+        "--model",
+        "gemini-4-neon-high",
+        "--effort",
+        "high"
+      ],
+      "env": {},
+      "note": "高推理深度模型（Gemini 4 Neon High）；只读分析与规划"
+    },
+    "coder": {
+      "kind": "pi",
+      "args": [
+        "--provider",
+        "magpie",
+        "--model",
+        "codex/gpt-6.3-astra",
+        "--thinking",
+        "high"
+      ],
+      "env": {},
+      "note": "强代码与工具调用模型（magpie / codex/gpt-6.3-astra high）；唯一业务代码写入者"
+    },
+    "reviewer": {
+      "kind": "codex",
+      "args": [
+        "-c",
+        "model_provider=\"magpie\"",
+        "--model",
+        "codex/gpt-6.3-astra",
+        "-c",
+        "model_reasoning_effort=\"high\""
+      ],
+      "env": {},
+      "note": "高推理批判模型（magpie / codex/gpt-6.3-astra high）；独立只读审查与实测"
+    }
+  }
+}

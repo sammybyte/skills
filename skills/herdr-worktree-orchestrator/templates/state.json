@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "task_slug": "{{TASK_SLUG}}",
+  "config_path": "{{SKILL_DIR}}/config.json",
+  "mode": "auto",
+  "phase": "init",
+  "plan_version": 1,
+  "round": 0,
+  "max_rounds": 3,
+  "planner_escalations": 0,
+  "max_planner_escalations": 1,
+  "wait_timeout_ms": 180000,
+  "git": {
+    "repo_root": "{{REPO_ROOT}}",
+    "base_branch": "{{BASE_BRANCH}}",
+    "task_branch": "{{TASK_BRANCH}}",
+    "worktree_path": "{{WORKTREE_PATH}}"
+  },
+  "herdr": {
+    "workspace_id": "{{WORKSPACE_ID}}",
+    "tab_id": "{{TAB_ID}}",
+    "tab_name": "{{TASK_SLUG}}",
+    "panes": {
+      "orchestrator": {
+        "pane_id": "{{PANE_ORCHESTRATOR}}",
+        "agent_name": "{{AGENT_ORCHESTRATOR}}"
+      },
+      "planner": {
+        "pane_id": "{{PANE_PLANNER}}",
+        "agent_name": "{{AGENT_PLANNER}}"
+      },
+      "coder": {
+        "pane_id": "{{PANE_CODER}}",
+        "agent_name": "{{AGENT_CODER}}"
+      },
+      "reviewer": {
+        "pane_id": "{{PANE_REVIEWER}}",
+        "agent_name": "{{AGENT_REVIEWER}}"
+      }
+    }
+  },
+  "run_dir": "{{RUN_DIR}}",
+  "artifacts": {
+    "plan_latest": null,
+    "coder_latest": null,
+    "review_latest": null
+  },
+  "history": [],
+  "halt_reason": null,
+  "updated_at": "{{UPDATED_AT}}"
+}

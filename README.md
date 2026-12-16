@@ -8,6 +8,7 @@ A personal collection of reusable [Agent Skills](https://agentskills.io) followi
 | :--- | :--- | :--- |
 | `git-worktree` | Manages Git worktrees only when the user or an agent explicitly mentions `worktree` in the current task. | [skills/git-worktree/SKILL.md](./skills/git-worktree/SKILL.md) |
 | `herdr-delegate` | Delegates a task through Herdr to Pi, Codex, or Claude Code and checks or follows up on an existing assignment. | [skills/herdr-delegate/SKILL.md](./skills/herdr-delegate/SKILL.md) |
+| `herdr-worktree-orchestrator` | Orchestrates 4 role agents (`orchestrator`, `planner`, `coder`, `reviewer`) in an isolated Git worktree and dedicated 1+3 Herdr tab with bounded plan-code-review loops. | [skills/herdr-worktree-orchestrator/SKILL.md](./skills/herdr-worktree-orchestrator/SKILL.md) |
 
 ### Using git-worktree
 
@@ -18,6 +19,12 @@ Once active, the skill can keep small, low-risk edits local, reuse an existing c
 ### Using herdr-delegate
 
 Run `/herdr-delegate` in Antigravity CLI inside the intended Herdr pane. By default, the skill opens a Pi worker pane using Pi's locally configured model and reasoning level, then returns a receipt. Use `--dry-run` to preview the brief or `--wait` to collect the worker's report. See the [herdr-delegate guide](./skills/herdr-delegate/README.md) for prerequisites, follow-ups, and troubleshooting.
+
+### Using herdr-worktree-orchestrator
+
+Use `herdr-worktree-orchestrator` for cross-file feature work, complex bug fixes, or refactors that benefit from an isolated Git worktree and verified review loops (skip it for lightweight single-file edits or pure code reading).
+
+Invoke it from inside a Herdr-managed pane (`HERDR_ENV=1`). The caller session validates [config.json](./skills/herdr-worktree-orchestrator/config.json), creates a dedicated Git worktree and 1+3 Herdr tab, launches all four role agents (`agy` for `orchestrator`/`planner`, `pi` for `coder`, and `codex` for `reviewer` by default), writes role contracts to `.herdr-run/<task-slug>/prompts/`, and hands off Phases 2–5 to the `orchestrator` pane. Runtime artifacts (`state.json`, `plan-v*.md`, `coder-round-*.md`, `review-round-*.md`) stay excluded from Git via `.git/info/exclude`, with explicit user confirmation before code delivery or worktree cleanup.
 
 ## Installation
 
@@ -35,6 +42,9 @@ npx skills add sammybyte/skills --skill git-worktree
 
 # Install herdr-delegate for Antigravity CLI in the current project
 npx skills add sammybyte/skills --skill herdr-delegate -a antigravity-cli --project
+
+# Install herdr-worktree-orchestrator in the current project
+npx skills add sammybyte/skills --skill herdr-worktree-orchestrator --project
 
 # Install globally (user-level)
 npx skills add sammybyte/skills --skill <skill-name> -g
