@@ -18,6 +18,8 @@ Once active, the skill can keep small, low-risk edits local, reuse an existing c
 
 ### Using herdr-delegate
 
+Install the Herdr executable and the [`herdr` skill](https://github.com/ogulcancelik/herdr) for **all three agents** — Antigravity CLI (`agy`), Pi (`pi`), and Codex (`codex`). Only the delegator (`agy`) needs `herdr-delegate`.
+
 Run `/herdr-delegate` in Antigravity CLI inside the intended Herdr pane. By default, the skill opens a Pi worker pane using Pi's locally configured model and reasoning level, then returns a receipt. Use `--dry-run` to preview the brief or `--wait` to collect the worker's report. See the [herdr-delegate guide](./skills/herdr-delegate/README.md) for prerequisites, follow-ups, and troubleshooting.
 
 ### Using herdr-worktree-orchestrator
@@ -40,7 +42,8 @@ npx skills add sammybyte/skills
 # Install only git-worktree
 npx skills add sammybyte/skills --skill git-worktree
 
-# Install herdr-delegate for Antigravity CLI in the current project
+# Install both skills for delegation in the current project
+npx skills add ogulcancelik/herdr --skill herdr -a antigravity-cli pi codex --project
 npx skills add sammybyte/skills --skill herdr-delegate -a antigravity-cli --project
 
 # Install herdr-worktree-orchestrator in the current project

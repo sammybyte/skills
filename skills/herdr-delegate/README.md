@@ -8,21 +8,27 @@ The delegating agent reads [SKILL.md](./SKILL.md). This guide covers setup, usag
 
 ## 1. Before you start
 
-Use a trusted project on macOS or Linux. Install Herdr, Antigravity CLI (`agy`), and the worker CLI you plan to use. Only the selected worker needs to be installed and signed in. Git is needed for Git worktree checks.
+Use a trusted project on macOS or Linux. Install the Herdr executable and the **`herdr` skill for all three agents** — Antigravity CLI (`agy`), Pi (`pi`), and Codex (`codex`). This prerequisite applies regardless of which worker you select. Only the delegator needs `herdr-delegate`. Sign in to the delegator and the worker you plan to use. Git is needed for Git worktree checks.
 
 Run `pi` in the intended project and use `/login` if your provider needs authentication. In `/model`, highlight a model and press `Ctrl+S` to save it as the default for new sessions. Use `/thinking` and `Ctrl+S` to save a startup reasoning level. Start a fresh `pi` session in the same directory to check both settings.
 
 ## 2. Install or upgrade
 
-Run the Skills CLI from the project where you use Antigravity CLI. Choose one scope.
+Run both installation commands for one scope. For a project install, use the project or worktree where you will delegate.
 
 ```bash
 # Install for the current project
+npx skills add ogulcancelik/herdr --skill herdr -a antigravity-cli pi codex --project
 npx skills add sammybyte/skills --skill herdr-delegate -a antigravity-cli --project
+npx skills list -a antigravity-cli pi codex
 
 # Install globally
+npx skills add ogulcancelik/herdr --skill herdr -a antigravity-cli pi codex -g
 npx skills add sammybyte/skills --skill herdr-delegate -a antigravity-cli -g
+npx skills list -g -a antigravity-cli pi codex
 ```
+
+Check that the `herdr` entry lists Antigravity CLI, Pi, and Codex. If an agent is missing, confirm that its CLI is installed and detected, then check the installation scope and reload or restart affected sessions. Project installs share `.agents/skills`, so all three may also see `herdr-delegate`.
 
 To install from a local checkout, replace `sammybyte/skills` with the path to that checkout. For an existing project installation that tracks this repository on GitHub, run `npx skills update herdr-delegate --project` from the consuming project's root. Use `--global` for a global installation.
 
