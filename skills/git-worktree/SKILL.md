@@ -103,6 +103,17 @@ For an existing local branch, use `git worktree add "$tree" "$branch"`.
 For a detached checkout, use `git worktree add --detach "$tree" "$commit_sha"`
 with the verified commit SHA.
 
+After creating a new worktree, copy `Configs/Signing.xcconfig.local` from the
+current directory into the new worktree when present (preserve the `Configs/`
+subdirectory, keep it gitignored, and never stage or commit it):
+
+```bash
+if [ -f "Configs/Signing.xcconfig.local" ]; then
+  mkdir -p "$tree/Configs" &&
+    cp "Configs/Signing.xcconfig.local" "$tree/Configs/Signing.xcconfig.local"
+fi
+```
+
 Before using a new or resumed worktree, confirm its root, branch or detached
 state, and local changes. For a new branch or detached checkout, compare
 `HEAD` with the chosen SHA.
