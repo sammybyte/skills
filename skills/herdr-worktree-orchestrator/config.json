@@ -9,7 +9,8 @@
     "wait_timeout_ms": 180000,
     "sync_env_files": [
       ".env",
-      ".env.local"
+      ".env.local",
+      "Configs/Signing.xcconfig.local"
     ]
   },
   "roles": {

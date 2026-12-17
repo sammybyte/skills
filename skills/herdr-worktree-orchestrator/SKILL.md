@@ -34,7 +34,7 @@ description: >-
    - **冲突防覆写**：检查目标 worktree 目录、任务分支与 `herdr tab list --workspace "$HERDR_WORKSPACE_ID"` 同名标签页；任一已存在时立即停止并询问用户：**复用现场断点续跑**，还是**追加短后缀新建**。
 3. **创建 Worktree 与环境同步**：
    - 基于 `{{BASE_BRANCH}}` 创建独立 `git worktree` 与 `{{TASK_BRANCH}}`。
-   - 按 `defaults.sync_env_files` 复制主工作区中存在的未追踪配置（如 `.env`、`.env.local`），并确认这些文件已被 `.gitignore` 忽略；按项目包管理器（优先 frozen lockfile）就地准备基础依赖，避免盲目软链 `node_modules` 破坏 pnpm/workspace 解析。
+   - 按 `defaults.sync_env_files` 从当前工作区复制存在的未追踪本地配置（包含 `.env`、`.env.local` 与 `Configs/Signing.xcconfig.local`，含子目录时自动创建父目录并保持相对路径一致），并确认这些文件已被 `.gitignore` 忽略、绝不纳入提交；按项目包管理器（优先 frozen lockfile）就地准备基础依赖，避免盲目软链 `node_modules` 破坏 pnpm/workspace 解析。
    - **幂等排除协作目录**：先检查 `git -C "{{WORKTREE_PATH}}" rev-parse --git-path info/exclude` 是否已包含 `.herdr-run/`，未包含时再追加，防止被 `git status` 或 `git add .` 纳入提交。
 
 ## 3. 4 窗格拓扑、唯一命名与角色契约落盘
