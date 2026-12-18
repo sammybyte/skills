@@ -20,7 +20,7 @@ Once active, the skill can keep small, low-risk edits local, reuse an existing c
 
 Install the Herdr executable and the [`herdr` skill](https://github.com/ogulcancelik/herdr) for **all three agents** — Antigravity CLI (`agy`), Pi (`pi`), and Codex (`codex`). Only the delegator (`agy`) needs `herdr-delegate`.
 
-Run `/herdr-delegate` in Antigravity CLI inside the intended Herdr pane. By default, the skill opens a Pi worker pane using Pi's locally configured model and reasoning level, then returns a receipt. Use `--dry-run` to preview the brief or `--wait` to collect the worker's report. See the [herdr-delegate guide](./skills/herdr-delegate/README.md) for prerequisites, follow-ups, and troubleshooting.
+Run `/herdr-delegate` in Antigravity CLI inside the intended Herdr pane. By default, the skill starts Codex in a new pane with `gpt-6.3-astra` and `high` reasoning effort, then returns a receipt. Use `--dry-run` to preview the brief or `--wait` to collect the worker's report. Add `--review` to have the delegator review the result and request up to two automatic repairs from the same worker. Status queries remain read-only. See the [herdr-delegate guide](./skills/herdr-delegate/README.md) for prerequisites, follow-ups, and troubleshooting.
 
 ### Using herdr-worktree-orchestrator
 

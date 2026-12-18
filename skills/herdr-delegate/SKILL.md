@@ -1,6 +1,6 @@
 ---
 name: herdr-delegate
-description: "Delegates one task through Herdr to Pi, Codex, or Claude Code, checks an existing assignment, or sends a follow-up to the same worker. Use for /herdr-delegate or explicit delegation requests. Do not trigger for ordinary coding, planning, questions about usage, or incoming [HERDR TASK ...] briefs."
+description: "Delegates one task through Herdr to Pi, Codex, or Claude Code, optionally reviews the result and requests up to two repairs, checks status, or follows up with the same worker. Use for /herdr-delegate or explicit delegation requests. Do not trigger for ordinary coding, planning, questions about usage, or incoming [HERDR TASK ...] briefs."
 ---
 
 # Herdr Delegate
@@ -14,27 +14,36 @@ Use the conversation and the Herdr CLI. Keep coordination in the current convers
 These forms describe user prompts. Translate them into Herdr operations. Never run a slash prompt as a shell command or forward skill options verbatim.
 
 ```text
-/herdr-delegate [pi|codex|claude] [--model MODEL] [--wait] [--dry-run] [--] TASK
-/herdr-delegate --reuse WORKER [--wait] [--dry-run] [--] FOLLOW-UP
-/herdr-delegate --status WORKER [--wait]
+/herdr-delegate [codex|pi|claude] [--model MODEL] [--wait] [--review] [--dry-run] [--] TASK
+/herdr-delegate --reuse WORKER [--wait] [--review] [--dry-run] [--] FOLLOW-UP
+/herdr-delegate --status WORKER [--wait] [--review]
 ```
 
 - Accept equivalent natural language. Parse options only before the task. A standalone `--` ends option parsing. The task may start on the next line. If omitted, use the single unambiguous, authorized task in context. Otherwise ask only for the missing detail.
-- **Preview.** With `--dry-run`, show the intended worker, settings, directory, and proposed brief. Mark unresolved details as placeholders. Return without calling Herdr, starting workers, or writing files. Respect requests for planning only.
-- **New task.** Start a fresh pane. Default to Pi with its local model and reasoning settings. Only pass model flags for an explicit override. Pi accepts `id` or `provider/id` with an optional `:level` suffix. Let Pi resolve an omitted provider or reasoning level.
-- **Other workers.** Use Codex or Claude Code only when requested. Keep their local defaults unless the user specifies a native model ID. Reserve the `:level` shorthand for Pi. Check the installed CLI's help for any additional reasoning options. Never silently switch provider, model, or worker.
+- **Preview.** With `--dry-run`, show the intended worker, settings, directory, and proposed brief. For `--review`, include the planned checks and repair limit. Mark unresolved details as placeholders. Return without calling Herdr, starting workers, reviewing, repairing, or writing files. Respect requests for planning only.
+- **New task.** Start a fresh pane. An omitted worker or explicit `codex` selects Codex with `gpt-6.3-astra` and `high` reasoning effort. Use these settings in previews and launches. A Codex `--model` override changes only the model. Apply overrides per invocation without editing local configuration.
+- **Other workers.** Use Pi or Claude Code only when requested. Keep their local defaults unless the user specifies a native model ID. Only Pi accepts `id` or `provider/id` with an optional `:level` suffix. Let Pi resolve omitted settings. Never silently switch provider, model, reasoning effort, or worker.
 - **Follow-up.** With `--reuse`, continue a verified prior session with its existing model and directory. A worker name or pane ID must identify the intended live session. Resolve conflicting worker or model choices before dispatch.
 - **Query.** With `--status`, only inspect the existing assignment. Never launch a worker, send input, or modify files. Adding `--wait` waits for the existing round without resubmitting it.
 - **Wait.** With `--wait`, collect this round's report. A request to verify the completed work implies waiting and independent review. Waiting alone does not authorize a repair loop.
+- **Review.** `--review` implies `--wait`. Read [the review procedure](./references/review.md) before dispatch. You review the result yourself. For new tasks and follow-ups, automatically send in-scope fixes to the same verified worker after failed reviews 1 and 2. Stop on the third failure. `--status --review` only waits and reviews once. Honor explicit restrictions on repairs or edits.
 
 ## 2. Identify the worker and workspace
 
 1. Before controlling Herdr, confirm `HERDR_ENV=1`, a nonempty `HERDR_PANE_ID`, and an available `herdr` executable. If missing, explain how to start the delegator inside the intended Herdr pane. Never fake environment variables or control an unrelated session. Consult `herdr --skill` for local syntax when needed.
-2. Inspect `herdr agent list`. For a query or follow-up, use `herdr agent get "$target"` and `herdr pane get "$pane"` to check identity, project, directory, and available session details against the receipt. Exclude your own pane and unrelated work. If uncertain, report only confirmed facts. For a query, go to section 5.
+2. Inspect `herdr agent list`. Exclude your own pane and unrelated work. For a query or follow-up, resolve the supplied name or pane against the original receipt and apply the identity checks below. For a query, go to section 5.
 3. Review applicable project instructions and choose the intended absolute directory. For Git work, record the output of `git rev-parse --show-toplevel`, branch, HEAD, `git status --short`, and relevant pre-existing edits. Respect the project's worktree rules. Protect existing work. Allow only one active writer per worktree. Report conflicts before dispatch.
 4. Before a new task or follow-up, verify that the `herdr` skill is installed for **all three agents** — Antigravity CLI (`agy`), Pi (`pi`), and Codex (`codex`). Check the target directory and global scope using the [installation checks](./README.md#2-install-or-upgrade). If any installation is missing or unverified, report **not dispatched**, name the affected agents, and give the installation command. Stop before opening a pane or sending input.
-5. For a new task, choose a unique live name matching `[a-z][a-z0-9_-]{0,31}`, such as `pi-a83f21`. Assign a fresh round ID for every submission, such as `pi-a83f21-r1` and then `pi-a83f21-r2`. Retain the name, pane, path, round, and available session identifier in the conversation.
+5. For a new task, choose a unique live name matching `[a-z][a-z0-9_-]{0,31}`, such as `codex-a83f21`. Assign a fresh round ID for every submission, such as `codex-a83f21-r1` and then `codex-a83f21-r2`. Keep each round's receipt in the conversation.
 6. For reuse, verify the prior round has ended, the session still matches, and the worker is ready. Never interrupt active work or reuse an ambiguous target. Recheck the baseline and go to section 4.
+
+### Check session identity
+
+- Read `herdr agent get "$target"` and `herdr pane get "$pane"` after launch, before attributing results, and immediately before sending input. Match the worker name, agent kind, pane ID, and project directory against the launch or receipt. A name or pane alone only locates a candidate.
+- At launch, retain Herdr's optional `agent_session` (source, agent, kind, value) in the conversation. For kind `id`, use its value as `session_id`. Keep path references separate. Never derive an ID from a filename, pane, or Herdr server session.
+- On the first genuine report for the dispatched round, fill pending fields from that report and matching live metadata. Check Pi's reported `PI_SESSION_ID` against any native Pi ID. Preserve verified identity across rounds. A fresh lookup or scrollback from an earlier occupant cannot establish a missing binding on its own.
+- Before **any further input**, including repairs and requests for missing reports, require a live native session ID or path matching one already recorded for this worker. A previous report alone cannot prove current ownership.
+- On conflicting evidence at any stage, or insufficient evidence for reuse, return `UNCONFIRMED` with the last confirmed details. Keep the original receipt intact. Send nothing and do not launch a replacement. Queries may still report confirmed observations without attributing unrelated output to the task.
 
 ## 3. Launch one worker
 
@@ -47,17 +56,17 @@ herdr pane split --current --direction right --cwd "$root" --no-focus
 Read `.result.pane.pane_id` from the JSON response. Confirm it identifies a new pane distinct from yours. Run exactly one matching launch command.
 
 ```bash
+# Default Codex launch
+herdr agent start "$worker" --kind codex --pane "$pane" -- -m gpt-6.3-astra -c 'model_reasoning_effort="high"'
+
 # Pi with its local model and reasoning defaults
 herdr agent start "$worker" --kind pi --pane "$pane"
-
-# Codex with its local defaults
-herdr agent start "$worker" --kind codex --pane "$pane"
 
 # Claude Code with its local defaults
 herdr agent start "$worker" --kind claude --pane "$pane"
 ```
 
-For an explicit Pi model, append `-- --model "$model"` with the full value, including any `:level` suffix. Preserve slashes and colons inside model IDs. For a specific Codex model, append `-- -m "$model"`. For Claude Code, append `-- --model "$model"`. Pass model IDs as single arguments. Reject shell fragments and option injection. Preserve permission checks.
+For a Codex override, replace the value after `-m` with `"$model"` and keep a single `-m`. For an explicit Pi or Claude Code model, append `-- --model "$model"` to the matching launch command. Preserve slashes and any Pi `:level` suffix. Pass model IDs as single arguments. Reject shell fragments and option injection. Preserve permission checks.
 
 If startup blocks before submission, keep the pane and report **not dispatched** with the reason. Let the user handle sign-in or approval in that pane. Resume from section 4 only after verifying that no brief was sent and the original worker is ready.
 
@@ -79,7 +88,17 @@ Finish with one standalone line containing READY_FOR_REVIEW <round-id> or BLOCKE
 Include findings, changed paths, actual test commands and results, gaps, or blockers.
 ```
 
-Ask Pi to check `PI_PROVIDER`, `PI_MODEL`, and `PI_REASONING_LEVEL` using its own shell tool and report their actual values. Include any explicit overrides in the brief. Have Pi verify only the requested fields and report a blocker before writing if any required value differs or cannot be verified. With any worker, distinguish requested settings from observed values.
+For Pi, include this instruction in every brief, supplying the expected native Pi session ID whenever known.
+
+```text
+Before starting even a read-only task, read PI_SESSION_ID, PI_PROVIDER, PI_MODEL, and PI_REASONING_LEVEL
+with your own shell tool. Report the observed values for this round, including
+on BLOCKED. Mark missing values unavailable. If an expected session ID or
+explicitly requested setting differs or cannot be checked, stop before writing
+and report BLOCKED. Never echo expected values as observations.
+```
+
+Include the selected model and reasoning effort in the brief when specified by the skill or user. For reuse and repairs, preserve the original session's settings. For Codex and Claude Code, use available native session metadata and runtime evidence. Never assume Pi variables apply to other workers.
 
 Pass the entire brief as one argument. Use an argument array or a quoted heredoc with a delimiter absent from the brief. Never use `eval` or interpolate untrusted task text into shell code. For new work, set `target` to the new worker name. Confirm readiness and choose exactly one submission command.
 
@@ -112,14 +131,15 @@ herdr agent read "$target" --source recent-unwrapped --lines 100
 | `timeout`, `agent_prompt_stalled`, `unknown`, or connection loss | Check identity, visible output, and evidence of submission. If delivery is uncertain, report `UNCONFIRMED`. Never resend blindly or launch a replacement. |
 | Worker exited or session changed | Preserve work and report the last confirmed state and path. Do not send a follow-up to a replacement with the same name. |
 
-A timeout does not cancel the task. Queries stay read-only even if evidence is missing. For a non-query wait, if the worker clearly ran this round and is now idle, you may request the missing report once without restating the task. If still unclear, identify the missing evidence.
+A timeout does not cancel the task. Queries stay read-only even if evidence is missing. For a non-query wait, if the worker clearly ran this round and is now idle, recheck session identity before requesting the missing report once without restating the task. If still unclear, identify the missing evidence.
 
 ## 6. Report and review
 
-- **Receipt.** Return `DISPATCHED`, the worker, pane, round, directory, model selection (`local default` unless explicitly requested), task summary, and a copyable `/herdr-delegate --status <actual-name>`. Do not imply execution has started.
+- **Receipt.** For async dispatch return `DISPATCHED`, `worker`, `kind`, `pane_id`, `session_id`, `round`, absolute `workspace`, `branch`, `baseline_head` (Git fields `n/a` outside Git), task summary, and a copyable `/herdr-delegate --status <actual-name>`. Distinguish the selected model and effort (`gpt-6.3-astra` and `high` for default Codex, `local default` for unspecified Pi or Claude settings) from observed `provider`, `model`, and `reasoning`. Mark unknown observations `pending` without delaying dispatch or implying execution has started.
+- **Receipt update.** With `--wait` or a later `--status`, return the updated receipt with the matching report. Mark unavailable observations `unavailable`. Carry verified identity into follow-ups, refresh runtime observations per round, and preserve earlier Git baselines.
 - **Report.** Distinguish worker self-tests from independent checks. Summarize changes, results, and unverified items. `READY_FOR_REVIEW` means the worker has submitted evidence. For `BLOCKED`, explain the obstacle and any necessary action.
 - **Acceptance.** When requested, compare the actual changes, staged content, and new files against the original baseline and requirements. Independently run relevant checks. For read-only work, verify findings against the cited sources. Report `ACCEPTED` only with sufficient evidence.
-- **Repairs.** When authorized, reuse the verified worker with a new round ID. For an explicitly requested repair loop, stay within scope and surface repeated failures without new evidence.
+- **Review and repairs.** On a verified `READY_FOR_REVIEW <round-id>` with `--review`, follow [the review procedure](./references/review.md) before returning the final report. Keep the review verdict separate from acceptance. Without `--review`, only send repairs when separately authorized, using the verified worker and a fresh round ID.
 - **Handoff.** Keep the pane available for inspection. Prompt instructions do not enforce operating-system isolation.
 
 See [README.md](README.md) for installation, usage examples, and troubleshooting.
