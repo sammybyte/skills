@@ -12,25 +12,16 @@ Use a trusted project on macOS or Linux. Install the Herdr executable and the **
 
 For optional Pi workers, run `pi` in the intended project and use `/login` if your provider needs authentication. In `/model`, highlight a model and press `Ctrl+S` to save it as the default for new sessions. Use `/thinking` and `Ctrl+S` to save a startup reasoning level. Start a fresh `pi` session in the same directory to check both settings.
 
-## 2. Install or upgrade
+## 2. Check local installations
 
-Run both installation commands for one scope. For a project install, use the project or worktree where you will delegate.
+Complete setup separately using the repository's installation guide. From the target worktree, check both scopes with an already installed Skills CLI.
 
 ```bash
-# Install for the current project
-npx skills add ogulcancelik/herdr --skill herdr -a antigravity-cli pi codex --project
-npx skills add sammybyte/skills --skill herdr-delegate -a antigravity-cli --project
-npx skills list -a antigravity-cli pi codex
-
-# Install globally
-npx skills add ogulcancelik/herdr --skill herdr -a antigravity-cli pi codex -g
-npx skills add sammybyte/skills --skill herdr-delegate -a antigravity-cli -g
-npx skills list -g -a antigravity-cli pi codex
+skills list --project -a antigravity-cli -a pi -a codex
+skills list -g -a antigravity-cli -a pi -a codex
 ```
 
-Check that the `herdr` entry lists Antigravity CLI, Pi, and Codex. If an agent is missing, confirm that its CLI is installed and detected, then check the installation scope and reload or restart affected sessions. Project installs share `.agents/skills`, so all three may also see `herdr-delegate`.
-
-To install from a local checkout, replace `sammybyte/skills` with the path to that checkout. For an existing project installation that tracks this repository on GitHub, run `npx skills update herdr-delegate --project` from the consuming project's root. Use `--global` for a global installation.
+If the CLI is unavailable, inspect the agents' local skill inventories. Confirm each of Antigravity CLI, Pi, and Codex can see `herdr` in at least one scope. Missing or unverifiable installations stop dispatch. Resolve setup separately and reload affected sessions before retrying.
 
 Open `agy` in a Herdr pane at the intended project or feature worktree. In an existing session, enter `/skills reload`. Confirm that `/herdr-delegate` appears in the slash command menu.
 
@@ -131,7 +122,7 @@ To review an existing assignment **without sending repairs**, use a status query
 /herdr-delegate --status codex-a83f21 --review
 ```
 
-The delegator waits for that round and reviews it once, read-only. A passing review alone does not imply that the delegator reran tests. See [review criteria and stop conditions](./references/review.md).
+The delegator waits for that round and reviews it once, read-only. It checks claims against the authorized workspace and material you supplied directly. It leaves claims that depend on external links unverified. A passing review alone does not imply that the delegator reran tests. See [review criteria and stop conditions](./references/review.md).
 
 ## 5. Reference
 
