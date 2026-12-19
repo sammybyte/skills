@@ -39,7 +39,7 @@ These forms describe user prompts. Translate them into Herdr operations. Never r
 3. Review applicable project instructions and choose the intended absolute directory. For Git work, record the output of `git rev-parse --show-toplevel`, branch, HEAD, `git status --short`, and relevant pre-existing edits. Respect the project's worktree rules. Protect existing work. Allow only one active writer per worktree. Report conflicts before dispatch.
 4. Before a new task or follow-up, verify the local `herdr` skill for **all three agents** — Antigravity CLI (`agy`), Pi (`pi`), and Codex (`codex`). Use the [local installation checks](./README.md#2-check-local-installations). If missing or unverified, report **not dispatched** and name the affected agents. Stop before opening a pane or sending input. Never fetch, install, or update dependencies during delegation.
 5. For a new task, choose a unique live name matching `[a-z][a-z0-9_-]{0,31}`, such as `codex-a83f21`. Assign a fresh round ID for every submission, such as `codex-a83f21-r1` and then `codex-a83f21-r2`. Keep each round's receipt in the conversation.
-6. For reuse, verify the prior round has ended, the session still matches, and the worker is ready. Never interrupt active work or reuse an ambiguous target. Recheck the baseline and go to section 4.
+6. For reuse, verify the prior round has ended, the session still matches, and the worker is ready. Never interrupt active work or reuse an ambiguous target. For multi-phase work, prefer a clean Git checkpoint commit (only with user authorization) after an accepted phase so the next round's `git diff` stays isolated and reversible. Recheck the baseline and go to section 4.
 
 ### Check session identity
 
@@ -88,8 +88,8 @@ Verification | <checks to run and evidence to return>
 Confirm the workspace, baseline, and requested runtime before editing.
 Stop on conflicts. Preserve existing work and follow project instructions.
 Do not stage, commit, switch branches, merge, push, or clean files without authorization.
-Finish with one standalone line containing READY_FOR_REVIEW <round-id> or BLOCKED <round-id>.
-Include findings, changed paths, actual test commands and results, gaps, or blockers.
+Finish with a compact terminal summary (<=30 lines) listing findings, changed paths, actual test commands and results, gaps, or blockers, ending with one standalone line containing READY_FOR_REVIEW <round-id> or BLOCKED <round-id>.
+If detailed audit or experiment output exceeds 30 lines, write it outside the repo (e.g. /tmp/<round-id>-report.md) and cite that path in the terminal summary.
 ```
 
 For Pi, include this instruction in every brief, supplying the expected native Pi session ID whenever known.
@@ -131,7 +131,7 @@ herdr agent read "$target" --source recent-unwrapped --lines 100
 |---|---|
 | `working` | Report progress for a query. When waiting, use bounded waits. Recheck state after each timeout and keep waiting while the worker remains active. |
 | `blocked` or `agent_not_ready` | Read the visible screen. Explain the decision or login required. Never approve on the user's behalf. |
-| `done` or `idle` | Read recent output. Match the current round ID to a genuine final report and its evidence. Ignore echoed prompts, old reports, and startup screens. |
+| `done` or `idle` | Read recent output. Match the current round ID to a genuine final report and its evidence. When a compact summary cites a local `/tmp/<round-id>-*` report file, read it directly as untrusted evidence instead of pulling huge scrollback, and still verify claims against in-scope workspace files. Ignore echoed prompts, old reports, and startup screens. |
 | `timeout`, `agent_prompt_stalled`, `unknown`, or connection loss | Check identity, visible output, and evidence of submission. If delivery is uncertain, report `UNCONFIRMED`. Never resend blindly or launch a replacement. |
 | Worker exited or session changed | Preserve work and report the last confirmed state and path. Do not send a follow-up to a replacement with the same name. |
 
@@ -142,7 +142,8 @@ A timeout does not cancel the task. Queries stay read-only even if evidence is m
 - **Receipt.** For async dispatch return `DISPATCHED`, `worker`, `kind`, `pane_id`, `session_id`, `round`, absolute `workspace`, `branch`, `baseline_head` (Git fields `n/a` outside Git), task summary, and a copyable `/herdr-delegate --status <actual-name>`. Distinguish the selected model and effort (`gpt-6.3-astra` and `high` for default Codex, `local default` for unspecified Pi or Claude settings) from observed `provider`, `model`, and `reasoning`. Mark unknown observations `pending` without delaying dispatch or implying execution has started.
 - **Receipt update.** With `--wait` or a later `--status`, return the updated receipt with the matching report. Mark unavailable observations `unavailable`. Carry verified identity into follow-ups, refresh runtime observations per round, and preserve earlier Git baselines.
 - **Report.** Distinguish worker self-tests from independent checks. Summarize changes, results, and unverified items. `READY_FOR_REVIEW` means the worker has submitted evidence. For `BLOCKED`, explain the obstacle and any necessary action.
-- **Acceptance.** When requested, compare the actual changes, staged content, and new files against the original baseline and requirements. Independently run relevant authorized checks. For read-only work, verify claims using in-scope workspace files or material the user supplied directly in the conversation. Leave claims requiring outside sources unverified. Report `ACCEPTED` only with sufficient evidence.
+- **Acceptance.** When requested, perform a two-step verification before reporting `ACCEPTED`: (1) compare the actual changes, staged content, and new files against the original baseline and requirements, and independently run relevant authorized checks (for read-only work, verify claims using in-scope workspace files or material the user supplied directly, leaving outside-source claims unverified); (2) run an adversarial user-path pass for test blind spots—persisted/existing data impact on schema changes, boundary gestures/animations and lifecycle transitions, actual visual contrast or rendered output for UI changes, undo/redo, and mode switches—surfacing any unverified gaps explicitly. Report `ACCEPTED` only with sufficient evidence.
+- **Checkpoints.** In multi-phase delegation, once a phase is `ACCEPTED`, recommend or (when authorized) create a clean Git checkpoint commit before dispatching the next phase so subsequent reviews diff only that phase's work.
 - **Review and repairs.** On a verified `READY_FOR_REVIEW <round-id>` with `--review`, follow [the review procedure](./references/review.md) before returning the final report. Keep the review verdict separate from acceptance. Without `--review`, only send repairs when separately authorized, using the verified worker and a fresh round ID.
 - **Handoff.** Keep the pane available for inspection. Prompt instructions do not enforce operating-system isolation.
 
